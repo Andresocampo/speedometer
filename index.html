@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Moto Speedo">
+<meta name="theme-color" content="#080a0c">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAFMElEQVR4Xu3dMW4UTRCG4TEiwBhfhchkDjiPT8AROBYBARJEXAUhQiNrJGu1O9Nb1VNdVd39PumPJeN99XXv/Ctz8+79hwXY8oYfC/YQB4gDeiwHWA7osRxgOaDHcoDlgB7LAZYDeiwHWA7osRxgOaDHcoDlgB7LAZYDeiwHWA7osRxgOaDHcoDlgB7LAZYDeiwHWA7ovdV/yQg+/f6i/Wv8/PhV+yW9u5nkVzBU1FA2Qysjx2EexJ5RQxktDrcgZghlnDjCszg1xpZ0H0eqJi51XUnHcSTPYoAh6TKOjrLoOpHO4ug0i04T6SaOAbJ49fz049f3b/kfkfXx/1YGK2NZlofHz/njyP74fKQszqx9ZJ6Q1MdK0zJUbzKtvpPnp5fZOJO2j7xxWL0er1Q1lNV9b5tlrHL2kTGOuh/9JsMg9si/20IcORNJF4f8Z13g0MSl8nd+tYyEfeSK43gZIVmc2vsrCONIdcQkiuNgGeFZFBKRl5FqP7LEcaSMVFlcJqItI08fKeKoLiNtFqeqn3eFv4WJj6OujC6yOJ5IbB/Bj88nKaP6mlm9OiYil6OijO4G41LF6x21H2HLMWcZdRNS0ZOJmDimLaP6nUhIHwHHiraMAY6SPdqX3Pl8iVkOuYHLqDtiPHnHoZqNscuoOGK0S3OQaxyUsUl1WHj24RcHZRTk7MMvDrkZTpN/f/+c/UBUffhwikM1G8Nby7jsQ87ncPGIQ1XG8LNx2sRZH6rxcOjDIw65qcpYHemjteZxyGdjwjIO9tF6PJrHgXUeyjeM8n+N0jYOZkN48by9uz8tQH75aDoebeMQGvhAkUzCWRkreR/tNIxDPhujqi5Dpd14NIxDaNTZOF5G+Hi0imPy2bhaxu3d/eZpUqfReLSKQ2jI2ZCUIfz5xI5HcBzjMSwjXJNPggnPlMFm42oWy7L9xuQq4alhPjMsh412ZQSyj2PC2WhdhnAShAMjZx/HbFqXESgmjmFuG25lCMfDVvZfGJfZ1TIMn2SEMF4O4YVjADnLsL12GMchMcCZElKG/8kSEEfvQsoIwZ1D4WoW1Y+5crJcjrEvHL2UYXjtsIxDotMLR5IynK8d3nH0KEkZ/rhzvNh8+denFNOWsSzTx1F47WfOYmV2rPR4G5W8/AVpH4Ba3UnN4pBIdRvttAzPO6lrHHl0WoazGeOgDKEZ4zgi7T2jheniODgbU5kuDsgRB3YRB4gDeiwHWA7oTbccRx5UHPnaHk0XB+RmjKNuAOq+qmszxlHxMeAJy7D8PIdEqs98yF9v+Z90YPVZDQmz5Uj1WQ0hyasu+TPZWH3mY/bPkBY+KNpjFrZmj2NFB5vMjhWMxzuOVHfS7njeRo3frfR4Jx2P1W3UOA4MxvtYQUcC4uDaUcf5wmF/rHDtiGV44bCPAyMJOFaWhZNFzf9MYTlQYr8cwmsH11I54WzYXjhYDvgux7IwHpaiZoPlgPtyyHHzKBPORiP2F9KV8FoKE+ZX0VWrOIRoKLMm/8bbq/KpQRlC5cOl0WyE/apJslBZX37/+0fb5bh8Uk4WR1z20W42XJeDLI5znpDmy7GOB2WYe3j83HQ2lsUlDnQq+K0sMiMO7CIOEAf0WA6wHNBjOcByQI/lAMsBPZYDLAf0WA6wHNBjOcByQI/lAMsBPZYDLAf0WA6wHNBjOcByQI/lAMsBPZYDLAf0WA6wHNBjOcByQI/lAMsBPZYDLAf0WA6wHNBjOcByQI/lAMsBPZYDLAf0WA6wHNBjOcByQI/lwK7/eAO7U3z9QIsAAAAASUVORK5CYII=">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAFMElEQVR4Xu3dMW4UTRCG4TEiwBhfhchkDjiPT8AROBYBARJEXAUhQiNrJGu1O9Nb1VNdVd39PumPJeN99XXv/Ctz8+79hwXY8oYfC/YQB4gDeiwHWA7osRxgOaDHcoDlgB7LAZYDeiwHWA7osRxgOaDHcoDlgB7LAZYDeiwHWA7osRxgOaDHcoDlgB7LAZYDeiwHWA7ovdV/yQg+/f6i/Wv8/PhV+yW9u5nkVzBU1FA2Qysjx2EexJ5RQxktDrcgZghlnDjCszg1xpZ0H0eqJi51XUnHcSTPYoAh6TKOjrLoOpHO4ug0i04T6SaOAbJ49fz049f3b/kfkfXx/1YGK2NZlofHz/njyP74fKQszqx9ZJ6Q1MdK0zJUbzKtvpPnp5fZOJO2j7xxWL0er1Q1lNV9b5tlrHL2kTGOuh/9JsMg9si/20IcORNJF4f8Z13g0MSl8nd+tYyEfeSK43gZIVmc2vsrCONIdcQkiuNgGeFZFBKRl5FqP7LEcaSMVFlcJqItI08fKeKoLiNtFqeqn3eFv4WJj6OujC6yOJ5IbB/Bj88nKaP6mlm9OiYil6OijO4G41LF6x21H2HLMWcZdRNS0ZOJmDimLaP6nUhIHwHHiraMAY6SPdqX3Pl8iVkOuYHLqDtiPHnHoZqNscuoOGK0S3OQaxyUsUl1WHj24RcHZRTk7MMvDrkZTpN/f/+c/UBUffhwikM1G8Nby7jsQ87ncPGIQ1XG8LNx2sRZH6rxcOjDIw65qcpYHemjteZxyGdjwjIO9tF6PJrHgXUeyjeM8n+N0jYOZkN48by9uz8tQH75aDoebeMQGvhAkUzCWRkreR/tNIxDPhujqi5Dpd14NIxDaNTZOF5G+Hi0imPy2bhaxu3d/eZpUqfReLSKQ2jI2ZCUIfz5xI5HcBzjMSwjXJNPggnPlMFm42oWy7L9xuQq4alhPjMsh412ZQSyj2PC2WhdhnAShAMjZx/HbFqXESgmjmFuG25lCMfDVvZfGJfZ1TIMn2SEMF4O4YVjADnLsL12GMchMcCZElKG/8kSEEfvQsoIwZ1D4WoW1Y+5crJcjrEvHL2UYXjtsIxDotMLR5IynK8d3nH0KEkZ/rhzvNh8+denFNOWsSzTx1F47WfOYmV2rPR4G5W8/AVpH4Ba3UnN4pBIdRvttAzPO6lrHHl0WoazGeOgDKEZ4zgi7T2jheniODgbU5kuDsgRB3YRB4gDeiwHWA7oTbccRx5UHPnaHk0XB+RmjKNuAOq+qmszxlHxMeAJy7D8PIdEqs98yF9v+Z90YPVZDQmz5Uj1WQ0hyasu+TPZWH3mY/bPkBY+KNpjFrZmj2NFB5vMjhWMxzuOVHfS7njeRo3frfR4Jx2P1W3UOA4MxvtYQUcC4uDaUcf5wmF/rHDtiGV44bCPAyMJOFaWhZNFzf9MYTlQYr8cwmsH11I54WzYXjhYDvgux7IwHpaiZoPlgPtyyHHzKBPORiP2F9KV8FoKE+ZX0VWrOIRoKLMm/8bbq/KpQRlC5cOl0WyE/apJslBZX37/+0fb5bh8Uk4WR1z20W42XJeDLI5znpDmy7GOB2WYe3j83HQ2lsUlDnQq+K0sMiMO7CIOEAf0WA6wHNBjOcByQI/lAMsBPZYDLAf0WA6wHNBjOcByQI/lAMsBPZYDLAf0WA6wHNBjOcByQI/lAMsBPZYDLAf0WA6wHNBjOcByQI/lAMsBPZYDLAf0WA6wHNBjOcByQI/lAMsBPZYDLAf0WA6wHNBjOcByQI/lwK7/eAO7U3z9QIsAAAAASUVORK5CYII=">
+<title>Moto Speedo</title>
+<style>
+  :root {
+    --bg: #080a0c;
+    --panel: #14181b;
+    --line: #2a3237;
+    --fg: #f2f5f4;
+    --dim: #8a979d;
+    --ok: #3ddc84;
+    --warn: #ffc233;
+    --hot: #ff4d3d;
+    --speed: var(--ok);
+    --num: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); overflow: hidden; overscroll-behavior: none; }
+  body { font: 16px/1.3 system-ui, -apple-system, "Helvetica Neue", sans-serif; -webkit-user-select: none; user-select: none; }
+
+  #app {
+    height: 100%;
+    display: flex; flex-direction: column;
+    padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  #app.mirror #flip { transform: scaleY(-1); }
+  #flip { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+  .top { display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); }
+  .dot.ok { background: var(--ok); }
+  .dot.bad { background: var(--hot); }
+  .top .sp { flex: 1; }
+
+  .main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #speed {
+    font-family: var(--num); font-weight: 800; line-height: .9;
+    font-size: min(46vw, 36vh);
+    font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+    color: var(--speed); transition: color .25s;
+  }
+  #unit { font-family: var(--num); font-weight: 700; font-size: 26px; letter-spacing: .14em; color: var(--dim); margin-top: 6px; }
+
+  .bar { width: 100%; height: 10px; border-radius: 5px; background: var(--panel); overflow: hidden; margin-top: 22px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--speed); transition: width .3s, background .25s; }
+
+  .bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .cell { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .cell small { display: block; color: var(--dim); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .cell b { font-family: var(--num); font-size: 28px; font-variant-numeric: tabular-nums; }
+  .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  button {
+    font: 600 15px system-ui, -apple-system, sans-serif; color: var(--fg);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 8px; min-height: 48px;
+  }
+  button:active { background: var(--line); }
+  button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
+  button:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+
+  #msg {
+    position: fixed; inset: 0; z-index: 5; background: var(--bg);
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    text-align: center; padding: 24px; font-size: 18px;
+  }
+  #msg.show { display: flex; }
+  #msg p { margin: 0; max-width: 32ch; color: var(--dim); }
+  #msg h2 { margin: 0; font-size: 22px; }
+  #msg button { background: var(--ok); color: #04210f; border: 0; padding: 14px 22px; }
+
+  @media (orientation: landscape) {
+    #speed { font-size: min(30vw, 58vh); }
+    .bar { margin-top: 12px; }
+    .bottom { grid-template-columns: repeat(3, 1fr); }
+    .cell b { font-size: 22px; }
+    button { padding: 10px 8px; min-height: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="flip">
+    <div class="top">
+      <span class="dot" id="dot"></span><span id="gps">Buscando GPS…</span>
+      <span class="sp"></span>
+      <span id="acc"></span>
+    </div>
+
+    <div class="main">
+      <div id="speed" aria-live="off">0</div>
+      <div id="unit">KM/H</div>
+      <div class="bar"><i id="fill"></i></div>
+    </div>
+
+    <div class="bottom">
+      <div class="cell"><small>Máxima</small><b id="max">0</b></div>
+      <div class="cell"><small>Promedio</small><b id="avg">0</b></div>
+      <div class="cell"><small>Distancia</small><b id="dist">0.0</b></div>
+    </div>
+    <div class="controls">
+      <button id="bUnit" type="button">km/h</button>
+      <button id="bHud" type="button" aria-pressed="false">HUD</button>
+      <button id="bReset" type="button">Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<div id="msg" role="alert">
+  <h2 id="msgTitle"></h2>
+  <p id="msgText"></p>
+  <button id="msgBtn" type="button">Activar ubicación</button>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  var mph = store.get('mph', '0') === '1';
+  var mirror = store.get('hud', '0') === '1';
+  var demo = location.hash === '#demo';
+
+  // Umbrales de color en km/h (cámbialos a tu gusto)
+  var WARN_KMH = 90, HOT_KMH = 120, BAR_MAX_KMH = 160;
+
+  var speedMS = 0, maxMS = 0, distM = 0, movingS = 0;
+  var last = null, lastTs = 0;
+
+  function conv(ms) { return ms * (mph ? 2.23694 : 3.6); }
+
+  function render() {
+    var v = Math.round(conv(speedMS));
+    $('speed').textContent = v;
+    $('unit').textContent = mph ? 'MPH' : 'KM/H';
+    $('max').textContent = Math.round(conv(maxMS));
+    $('avg').textContent = movingS > 1 ? Math.round(conv(distM / movingS)) : 0;
+    var d = mph ? distM / 1609.344 : distM / 1000;
+    $('dist').textContent = d.toFixed(1) + (mph ? ' mi' : ' km');
+    var kmh = speedMS * 3.6;
+    var c = kmh >= HOT_KMH ? 'var(--hot)' : kmh >= WARN_KMH ? 'var(--warn)' : 'var(--ok)';
+    document.documentElement.style.setProperty('--speed', c);
+    $('fill').style.width = Math.min(100, kmh / BAR_MAX_KMH * 100) + '%';
+    $('bUnit').textContent = mph ? 'mph' : 'km/h';
+    $('bHud').setAttribute('aria-pressed', mirror ? 'true' : 'false');
+    $('app').classList.toggle('mirror', mirror);
+  }
+
+  function setStatus(kind, text, acc) {
+    $('dot').className = 'dot ' + kind;
+    $('gps').textContent = text;
+    $('acc').textContent = acc || '';
+  }
+
+  function haversine(a, b) {
+    var R = 6371000, r = Math.PI / 180;
+    var dLat = (b.latitude - a.latitude) * r, dLon = (b.longitude - a.longitude) * r;
+    var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.latitude * r) * Math.cos(b.latitude * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+
+  function onPos(pos) {
+    hideMsg();
+    var c = pos.coords, ts = pos.timestamp;
+    var v = c.speed;
+    var dt = lastTs ? (ts - lastTs) / 1000 : 0;
+    var moved = 0;
+    if (last && dt > 0 && dt < 10) moved = haversine(last, c);
+    if (v === null || v === undefined || isNaN(v)) {
+      // Sin dato directo de velocidad: se calcula con la distancia entre fixes
+      v = (dt > 0 && dt < 10 && c.accuracy < 30) ? moved / dt : 0;
+    }
+    if (v < 0.6) v = 0; // ruido del GPS estando parado (~2 km/h)
+    speedMS = v;
+    if (v > maxMS) maxMS = v;
+    if (v > 0 && dt > 0 && dt < 10) { distM += moved; movingS += dt; }
+    last = { latitude: c.latitude, longitude: c.longitude };
+    lastTs = ts;
+    var good = c.accuracy <= 25;
+    setStatus(good ? 'ok' : '', good ? 'GPS' : 'GPS débil', '±' + Math.round(c.accuracy) + ' m');
+    render();
+  }
+
+  function showMsg(title, text, btn) {
+    $('msgTitle').textContent = title;
+    $('msgText').textContent = text;
+    $('msgBtn').hidden = !btn;
+    $('msg').className = 'show';
+  }
+  function hideMsg() { $('msg').className = ''; }
+
+  var watchId = null;
+  function startGPS() {
+    if (!('geolocation' in navigator)) {
+      showMsg('Sin GPS', 'Este navegador no puede leer la ubicación. Abre la página en Safari.', false);
+      return;
+    }
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    setStatus('', 'Buscando GPS…', '');
+    watchId = navigator.geolocation.watchPosition(onPos, function (err) {
+      if (err.code === 1) {
+        setStatus('bad', 'Ubicación bloqueada', '');
+        showMsg('Falta permiso de ubicación', 'En el iPhone: Ajustes > Privacidad y seguridad > Servicios de localización > Safari (o Moto Speedo) > Al usar la app. Después toca el botón.', true);
+      } else {
+        setStatus('', 'Buscando GPS…', '');
+      }
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  }
+
+  // Pantalla siempre encendida
+  var wake = null;
+  function keepAwake() {
+    try {
+      if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+        navigator.wakeLock.request('screen').then(function (l) { wake = l; }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { keepAwake(); if (!demo) startGPS(); }
+  });
+
+  $('bUnit').addEventListener('click', function () { mph = !mph; store.set('mph', mph ? '1' : '0'); render(); });
+  $('bHud').addEventListener('click', function () { mirror = !mirror; store.set('hud', mirror ? '1' : '0'); render(); });
+  $('bReset').addEventListener('click', function () { maxMS = 0; distM = 0; movingS = 0; render(); });
+  $('msgBtn').addEventListener('click', startGPS);
+  document.addEventListener('click', keepAwake, { once: true });
+
+  render();
+  keepAwake();
+
+  if (demo) {
+    // Modo demostración (abre la página con #demo al final) para probar sin salir a la calle
+    var t = 0;
+    setInterval(function () {
+      t += 0.12;
+      speedMS = (62 + 38 * Math.sin(t)) / 3.6;
+      if (speedMS > maxMS) maxMS = speedMS;
+      distM += speedMS * 0.25; movingS += 0.25;
+      setStatus('ok', 'DEMO', '');
+      render();
+    }, 250);
+  } else {
+    startGPS();
+  }
+})();
+</script>
+</body>
+</html>
