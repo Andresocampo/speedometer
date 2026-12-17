@@ -21,99 +21,198 @@
     --ok: #3ddc84;
     --warn: #ffc233;
     --hot: #ff4d3d;
+    --on-ok: #04210f;
     --speed: var(--ok);
     --num: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Helvetica Neue", sans-serif;
   }
+  :root[data-theme="day"] {
+    --bg: #f3f5f4;
+    --panel: #ffffff;
+    --line: #c9d1d4;
+    --fg: #0b1013;
+    --dim: #55656d;
+    --ok: #0a7d41;
+    --warn: #a35a00;
+    --hot: #c8200f;
+    --on-ok: #ffffff;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); overflow: hidden; overscroll-behavior: none; }
   body { font: 16px/1.3 system-ui, -apple-system, "Helvetica Neue", sans-serif; -webkit-user-select: none; user-select: none; }
+  input { -webkit-user-select: text; user-select: text; }
+  /* En modo día la barra de estado del iPhone sigue siendo clara sobre fondo oscuro */
+  :root[data-theme="day"] body::before {
+    content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #080a0c; z-index: 40;
+  }
 
   #app {
-    height: 100%;
-    display: flex; flex-direction: column;
+    height: 100%; display: flex; flex-direction: column; gap: 10px;
     padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
-  #app.mirror #flip { transform: scaleY(-1); }
-  #flip { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #disp { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  #app.mirror #disp { transform: scaleY(-1); }
 
   .top { display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); flex: none; }
   .dot.ok { background: var(--ok); }
   .dot.bad { background: var(--hot); }
   .top .sp { flex: 1; }
+  #clock { color: var(--fg); font-variant-numeric: tabular-nums; font-weight: 600; }
 
   .main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   #speed {
     font-family: var(--num); font-weight: 800; line-height: .9;
-    font-size: min(46vw, 36vh);
+    font-size: min(46vw, 34vh);
     font-variant-numeric: tabular-nums; letter-spacing: -.02em;
     color: var(--speed); transition: color .25s;
   }
   #unit { font-family: var(--num); font-weight: 700; font-size: 26px; letter-spacing: .14em; color: var(--dim); margin-top: 6px; }
-
-  .bar { width: 100%; height: 10px; border-radius: 5px; background: var(--panel); overflow: hidden; margin-top: 22px; }
+  #needle { margin-top: 8px; font-size: 15px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  #needle b { color: var(--fg); font-family: var(--num); font-size: 20px; }
+  .bar { width: 100%; height: 10px; border-radius: 5px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; margin-top: 16px; }
   .bar i { display: block; height: 100%; width: 0; background: var(--speed); transition: width .3s, background .25s; }
 
-  .bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  .cell { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .cell { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-width: 0; }
   .cell small { display: block; color: var(--dim); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
-  .cell b { font-family: var(--num); font-size: 28px; font-variant-numeric: tabular-nums; }
-  .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .cell b { font-family: var(--num); font-size: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cell b em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--dim); margin-left: 3px; }
+
+  .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   button {
     font: 600 15px system-ui, -apple-system, sans-serif; color: var(--fg);
-    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 8px; min-height: 48px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 6px; min-height: 48px;
   }
   button:active { background: var(--line); }
   button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
-  button:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+  button.warn { border-color: var(--hot); color: var(--hot); }
+  button.primary { background: var(--ok); color: var(--on-ok); border-color: var(--ok); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
+
+  /* Pantallas secundarias */
+  .sheet {
+    position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .sheet > .in { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .sheet header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sheet h2 { margin: 0; font-size: 24px; }
+  .sheet h3 { margin: 10px 0 0; font-size: 13px; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; }
+  .help { margin: 0; color: var(--dim); font-size: 15px; line-height: 1.45; }
+  .live { display: flex; justify-content: space-between; align-items: baseline; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .live b { font-family: var(--num); font-size: 34px; font-variant-numeric: tabular-nums; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fields label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--dim); }
+  input[type=number] {
+    font: 600 22px var(--num); font-variant-numeric: tabular-nums; color: var(--fg); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; min-height: 52px;
+  }
+  .note { min-height: 1.3em; margin: 0; font-size: 14px; color: var(--warn); }
+  ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  ul.list li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .li-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .li-title { font-weight: 700; font-size: 16px; }
+  .li-stats { display: flex; gap: 14px; flex-wrap: wrap; color: var(--dim); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .li-stats b { color: var(--fg); font-family: var(--num); font-size: 18px; }
+  .li-actions { display: flex; gap: 8px; }
+  .li-actions button { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+  .empty { color: var(--dim); text-align: center; padding: 28px 8px; font-size: 15px; line-height: 1.5; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: max(120px, calc(env(safe-area-inset-bottom) + 110px)); transform: translateX(-50%);
+    background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 22px; font-weight: 600; font-size: 14px;
+    z-index: 50; max-width: 90vw; text-align: center;
+  }
 
   #msg {
-    position: fixed; inset: 0; z-index: 5; background: var(--bg);
+    position: fixed; inset: 0; z-index: 30; background: var(--bg);
     display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
     text-align: center; padding: 24px; font-size: 18px;
   }
   #msg.show { display: flex; }
-  #msg p { margin: 0; max-width: 32ch; color: var(--dim); }
+  #msg p { margin: 0; max-width: 34ch; color: var(--dim); }
   #msg h2 { margin: 0; font-size: 22px; }
-  #msg button { background: var(--ok); color: #04210f; border: 0; padding: 14px 22px; }
+  #msg button { background: var(--ok); color: var(--on-ok); border: 0; padding: 14px 22px; }
 
   @media (orientation: landscape) {
-    #speed { font-size: min(30vw, 58vh); }
-    .bar { margin-top: 12px; }
-    .bottom { grid-template-columns: repeat(3, 1fr); }
-    .cell b { font-size: 22px; }
-    button { padding: 10px 8px; min-height: 40px; }
+    #app, #disp { gap: 8px; }
+    #speed { font-size: min(26vw, 44vh); }
+    .bar { margin-top: 8px; }
+    .grid, .controls { grid-template-columns: repeat(6, 1fr); }
+    .cell { padding: 6px 8px; }
+    .cell b { font-size: 20px; }
+    button { padding: 8px 4px; min-height: 42px; font-size: 14px; }
+    #unit { font-size: 20px; margin-top: 2px; }
+    #needle { margin-top: 2px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="flip">
+  <div id="disp">
     <div class="top">
       <span class="dot" id="dot"></span><span id="gps">Buscando GPS…</span>
       <span class="sp"></span>
-      <span id="acc"></span>
+      <span id="acc"></span><span id="clock"></span>
     </div>
 
     <div class="main">
       <div id="speed" aria-live="off">0</div>
       <div id="unit">KM/H</div>
+      <div id="needle" hidden>Tu aguja ≈ <b id="needleV">0</b> km/h</div>
       <div class="bar"><i id="fill"></i></div>
     </div>
 
-    <div class="bottom">
-      <div class="cell"><small>Máxima</small><b id="max">0</b></div>
-      <div class="cell"><small>Promedio</small><b id="avg">0</b></div>
-      <div class="cell"><small>Distancia</small><b id="dist">0.0</b></div>
-    </div>
-    <div class="controls">
-      <button id="bUnit" type="button">km/h</button>
-      <button id="bHud" type="button" aria-pressed="false">HUD</button>
-      <button id="bReset" type="button">Reiniciar</button>
+    <div class="grid">
+      <div class="cell"><small>Máxima</small><b><span id="vMax">0</span><em id="uMax"></em></b></div>
+      <div class="cell"><small>Promedio</small><b><span id="vAvg">0</span><em id="uAvg"></em></b></div>
+      <div class="cell"><small>Distancia</small><b><span id="vDist">0.0</span><em id="uDist"></em></b></div>
+      <div class="cell"><small>Tiempo</small><b><span id="vTime">00:00</span></b></div>
+      <div class="cell"><small>Altitud</small><b><span id="vAlt">—</span><em id="uAlt"></em></b></div>
+      <div class="cell"><small>Rumbo</small><b><span id="vHdg">—</span><em id="uHdg"></em></b></div>
     </div>
   </div>
+
+  <div class="controls">
+    <button id="bUnit" type="button">km/h</button>
+    <button id="bHud" type="button" aria-pressed="false">HUD</button>
+    <button id="bTheme" type="button">Modo día</button>
+    <button id="bHist" type="button">Historial</button>
+    <button id="bCal" type="button">Calibrar</button>
+    <button id="bEnd" type="button">Terminar</button>
+  </div>
 </div>
+
+<section class="sheet" id="sHist" hidden aria-label="Historial de viajes">
+  <div class="in">
+    <header><h2>Historial</h2><button type="button" data-close>Cerrar</button></header>
+    <ul class="list" id="histList"></ul>
+    <p class="help" id="histNote"></p>
+  </div>
+</section>
+
+<section class="sheet" id="sCal" hidden aria-label="Calibrar tablero">
+  <div class="in">
+    <header><h2>Calibrar tablero</h2><button type="button" data-close>Cerrar</button></header>
+    <p class="help">Tu aguja y el GPS casi nunca marcan lo mismo. Con unos puntos, la app te muestra qué debería marcar tu aguja en cada momento. Entre más puntos a distintas velocidades (por ejemplo 40, 80 y 110 km/h), más precisa.</p>
+    <p class="help"><b>1.</b> Mantén una velocidad constante en un tramo recto y toca "Capturar GPS". <b>2.</b> Ya detenido, escribe lo que marcaba tu aguja y guarda. Mira la aguja solo cuando sea seguro, o pide a alguien que la lea.</p>
+    <div class="live"><span>GPS ahora</span><span><b id="calLive">0</b> km/h</span></div>
+    <button id="calCap" type="button" class="primary">Capturar GPS ahora</button>
+    <div class="fields">
+      <label for="calG">GPS (km/h)<input id="calG" type="number" inputmode="decimal" min="0" max="250" placeholder="0"></label>
+      <label for="calN">Aguja (km/h)<input id="calN" type="number" inputmode="decimal" min="0" max="250" placeholder="0"></label>
+    </div>
+    <button id="calAdd" type="button">Guardar punto</button>
+    <p class="note" id="calMsg" role="status"></p>
+    <h3>Puntos guardados</h3>
+    <ul class="list" id="calList"></ul>
+    <button id="calClear" type="button" hidden>Borrar todos los puntos</button>
+  </div>
+</section>
+
+<div id="toast" role="status" hidden></div>
 
 <div id="msg" role="alert">
   <h2 id="msgTitle"></h2>
@@ -123,39 +222,111 @@
 
 <script>
 (function () {
+  'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var store = {
-    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  };
-
-  var mph = store.get('mph', '0') === '1';
-  var mirror = store.get('hud', '0') === '1';
   var demo = location.hash === '#demo';
+  var P = demo ? 'msd_' : 'ms_';
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(P + k); return v === null ? d : v; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(P + k, v); return true; } catch (e) { return false; } }
+  };
+  function getJSON(k, d) { try { var v = store.get(k, null); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 
   // Umbrales de color en km/h (cámbialos a tu gusto)
   var WARN_KMH = 90, HOT_KMH = 120, BAR_MAX_KMH = 160;
+  var MAX_TRIPS = 30, MAX_PTS = 8000;
 
-  var speedMS = 0, maxMS = 0, distM = 0, movingS = 0;
-  var last = null, lastTs = 0;
+  var mph = store.get('mph', '0') === '1';
+  var mirror = store.get('hud', '0') === '1';
+  var theme = store.get('theme', 'night') === 'day' ? 'day' : 'night';
+  var cal = getJSON('cal', []);          // [{n: aguja km/h, g: GPS km/h}]
+  var trips = getJSON('trips', []);
+  var cur = getJSON('cur', null);
 
-  function conv(ms) { return ms * (mph ? 2.23694 : 3.6); }
+  function newTrip() { return { t0: Date.now(), upd: Date.now(), dist: 0, mov: 0, tot: 0, max: 0, pts: [] }; }
+
+  // ---------- historial ----------
+  function saveTrips() {
+    for (var i = 0; i < 8; i++) {
+      if (store.set('trips', JSON.stringify(trips))) return true;
+      // Sin espacio: primero se quita la ruta del viaje más viejo, luego el viaje
+      var j = trips.length - 1;
+      while (j >= 0 && !(trips[j].pts && trips[j].pts.length)) j--;
+      if (j >= 0) trips[j].pts = []; else trips.pop();
+    }
+    return false;
+  }
+  function archive(t) {
+    if (!t || t.dist < 100) return false;
+    trips.unshift({ id: t.t0, t0: t.t0, t1: t.upd || Date.now(), dist: t.dist, mov: t.mov, tot: t.tot, max: t.max, pts: t.pts || [] });
+    if (trips.length > MAX_TRIPS) trips.length = MAX_TRIPS;
+    saveTrips();
+    return true;
+  }
+  if (cur && Date.now() - (cur.upd || 0) > 12 * 3600e3) { archive(cur); cur = null; }
+  if (!cur || !cur.pts) cur = newTrip();
+
+  var lastSave = 0;
+  function saveCur() { store.set('cur', JSON.stringify(cur)); lastSave = Date.now(); }
+  function maybeSave() { if (Date.now() - lastSave > 10000) saveCur(); }
+
+  // ---------- estado en vivo ----------
+  var speedMS = 0, hdg = null, alt = null;
+  var last = null, lastTs = 0, lastPt = null;
+
+  function spd(ms) { return ms * (mph ? 2.23694 : 3.6); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtTime(s) {
+    s = Math.floor(s);
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return h > 0 ? h + ':' + pad(m) + ':' + pad(x) : pad(m) + ':' + pad(x);
+  }
+  function fmtDist(m) { return (mph ? m / 1609.344 : m / 1000).toFixed(1); }
+  var DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+
+  // Aguja estimada: interpola entre tus puntos (0,0) → ... y extrapola con la última proporción
+  function needleFor(g) {
+    if (!cal.length) return null;
+    var pts = [{ g: 0, n: 0 }].concat(cal.slice().sort(function (a, b) { return a.g - b.g; }));
+    for (var i = 1; i < pts.length; i++) {
+      if (g <= pts[i].g) {
+        var a = pts[i - 1], b = pts[i];
+        return a.n + (b.n - a.n) * (g - a.g) / (b.g - a.g);
+      }
+    }
+    var l = pts[pts.length - 1];
+    return g * l.n / l.g;
+  }
+
+  function cell(id, v, u) { $('v' + id).textContent = v; if ($('u' + id)) $('u' + id).textContent = u || ''; }
 
   function render() {
-    var v = Math.round(conv(speedMS));
-    $('speed').textContent = v;
-    $('unit').textContent = mph ? 'MPH' : 'KM/H';
-    $('max').textContent = Math.round(conv(maxMS));
-    $('avg').textContent = movingS > 1 ? Math.round(conv(distM / movingS)) : 0;
-    var d = mph ? distM / 1609.344 : distM / 1000;
-    $('dist').textContent = d.toFixed(1) + (mph ? ' mi' : ' km');
     var kmh = speedMS * 3.6;
+    $('speed').textContent = Math.round(spd(speedMS));
+    $('unit').textContent = mph ? 'MPH' : 'KM/H';
+    var sp = mph ? 'mph' : 'km/h';
+    cell('Max', Math.round(spd(cur.max)), sp);
+    cell('Avg', cur.mov > 1 ? Math.round(spd(cur.dist / cur.mov)) : 0, sp);
+    cell('Dist', fmtDist(cur.dist), mph ? 'mi' : 'km');
+    cell('Time', fmtTime(cur.tot), '');
+    cell('Alt', alt === null ? '—' : Math.round(mph ? alt * 3.28084 : alt), alt === null ? '' : (mph ? 'ft' : 'm'));
+    cell('Hdg', hdg === null ? '—' : DIRS[Math.round(hdg / 45) % 8], hdg === null ? '' : Math.round(hdg) + '°');
+    var n = needleFor(kmh);
+    $('needle').hidden = n === null;
+    if (n !== null) $('needleV').textContent = Math.round(n);
     var c = kmh >= HOT_KMH ? 'var(--hot)' : kmh >= WARN_KMH ? 'var(--warn)' : 'var(--ok)';
     document.documentElement.style.setProperty('--speed', c);
     $('fill').style.width = Math.min(100, kmh / BAR_MAX_KMH * 100) + '%';
-    $('bUnit').textContent = mph ? 'mph' : 'km/h';
+    $('bUnit').textContent = sp;
     $('bHud').setAttribute('aria-pressed', mirror ? 'true' : 'false');
     $('app').classList.toggle('mirror', mirror);
+    if (!$('sCal').hidden) $('calLive').textContent = Math.round(kmh);
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', theme);
+    $('bTheme').textContent = theme === 'day' ? 'Modo noche' : 'Modo día';
   }
 
   function setStatus(kind, text, acc) {
@@ -171,29 +342,43 @@
       Math.cos(a.latitude * r) * Math.cos(b.latitude * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return 2 * R * Math.asin(Math.sqrt(x));
   }
+  function r5(x) { return Math.round(x * 1e5) / 1e5; }
 
   function onPos(pos) {
     hideMsg();
     var c = pos.coords, ts = pos.timestamp;
-    var v = c.speed;
     var dt = lastTs ? (ts - lastTs) / 1000 : 0;
-    var moved = 0;
-    if (last && dt > 0 && dt < 10) moved = haversine(last, c);
-    if (v === null || v === undefined || isNaN(v)) {
+    var okDt = dt > 0 && dt < 10;
+    var good = c.accuracy <= 50;
+    var moved = (last && okDt) ? haversine(last, c) : 0;
+    var v = c.speed;
+    if (typeof v !== 'number' || isNaN(v) || v < 0) {
       // Sin dato directo de velocidad: se calcula con la distancia entre fixes
-      v = (dt > 0 && dt < 10 && c.accuracy < 30) ? moved / dt : 0;
+      v = (okDt && c.accuracy < 30) ? moved / dt : 0;
     }
     if (v < 0.6) v = 0; // ruido del GPS estando parado (~2 km/h)
     speedMS = v;
-    if (v > maxMS) maxMS = v;
-    if (v > 0 && dt > 0 && dt < 10) { distM += moved; movingS += dt; }
+    if (v > cur.max) cur.max = v;
+    if (okDt) {
+      cur.tot += dt;
+      if (v > 0 && good) { cur.dist += moved; cur.mov += dt; }
+    }
+    if (typeof c.heading === 'number' && !isNaN(c.heading) && v > 0) hdg = c.heading;
+    alt = (typeof c.altitude === 'number' && !isNaN(c.altitude)) ? c.altitude : null;
+    if (v > 0 && good && cur.pts.length < MAX_PTS && (!lastPt || haversine(lastPt, c) >= 10)) {
+      cur.pts.push([r5(c.latitude), r5(c.longitude), alt === null ? null : Math.round(alt), Math.round(ts / 1000)]);
+      lastPt = { latitude: c.latitude, longitude: c.longitude };
+    }
     last = { latitude: c.latitude, longitude: c.longitude };
     lastTs = ts;
-    var good = c.accuracy <= 25;
-    setStatus(good ? 'ok' : '', good ? 'GPS' : 'GPS débil', '±' + Math.round(c.accuracy) + ' m');
+    cur.upd = Date.now();
+    maybeSave();
+    var strong = c.accuracy <= 25;
+    if (demo) setStatus('ok', 'DEMO', ''); else setStatus(strong ? 'ok' : '', strong ? 'GPS' : 'GPS débil', '±' + Math.round(c.accuracy) + ' m · ');
     render();
   }
 
+  // ---------- mensajes ----------
   function showMsg(title, text, btn) {
     $('msgTitle').textContent = title;
     $('msgText').textContent = text;
@@ -201,7 +386,15 @@
     $('msg').className = 'show';
   }
   function hideMsg() { $('msg').className = ''; }
+  var toastT = null;
+  function toast(text) {
+    var t = $('toast');
+    t.textContent = text; t.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { t.hidden = true; }, 2600);
+  }
 
+  // ---------- GPS ----------
   var watchId = null;
   function startGPS() {
     if (!('geolocation' in navigator)) {
@@ -221,37 +414,206 @@
   }
 
   // Pantalla siempre encendida
-  var wake = null;
   function keepAwake() {
     try {
       if ('wakeLock' in navigator && document.visibilityState === 'visible') {
-        navigator.wakeLock.request('screen').then(function (l) { wake = l; }).catch(function () {});
+        navigator.wakeLock.request('screen').catch(function () {});
       }
     } catch (e) {}
   }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') { keepAwake(); if (!demo) startGPS(); }
+    else saveCur();
+  });
+  window.addEventListener('pagehide', saveCur);
+
+  // ---------- pantallas secundarias ----------
+  function openSheet(id) { closeSheets(); $(id).hidden = false; $(id).scrollTop = 0; }
+  function closeSheets() { ['sHist', 'sCal'].forEach(function (i) { $(i).hidden = true; }); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', closeSheets); });
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // ---------- historial ----------
+  function gpx(t) {
+    var s = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Moto Speedo" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Viaje ' +
+      new Date(t.t0).toISOString().slice(0, 16).replace('T', ' ') + '</name><trkseg>\n';
+    t.pts.forEach(function (p) {
+      s += '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (p[2] === null ? '' : '<ele>' + p[2] + '</ele>') +
+        '<time>' + new Date(p[3] * 1000).toISOString() + '</time></trkpt>\n';
+    });
+    return s + '</trkseg></trk></gpx>\n';
+  }
+  function exportGpx(t) {
+    var name = 'viaje-' + new Date(t.t0).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.gpx';
+    var blob = new Blob([gpx(t)], { type: 'application/gpx+xml' });
+    try {
+      var f = new File([blob], name, { type: 'application/gpx+xml' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: name }).catch(function () {});
+        return;
+      }
+    } catch (e) {}
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  var swReady = false;
+  function renderHist() {
+    var ul = $('histList');
+    ul.textContent = '';
+    if (!trips.length) {
+      var li = el('li', 'empty', 'Aún no hay viajes. Toca "Terminar" al llegar a tu destino para guardar el recorrido.');
+      ul.appendChild(li);
+    }
+    trips.forEach(function (t, i) {
+      var li = document.createElement('li');
+      var d = new Date(t.t0);
+      var title = d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' +
+        d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+      var row = el('div', 'li-row');
+      row.appendChild(el('span', 'li-title', title));
+      li.appendChild(row);
+      var st = el('div', 'li-stats');
+      function stat(label, val) { var s = el('span'); var b = el('b', '', val); s.appendChild(b); s.appendChild(document.createTextNode(' ' + label)); st.appendChild(s); }
+      stat(mph ? 'mi' : 'km', fmtDist(t.dist));
+      stat('en ruta', fmtTime(t.tot));
+      stat((mph ? 'mph' : 'km/h') + ' máx', Math.round(spd(t.max)));
+      stat((mph ? 'mph' : 'km/h') + ' prom', t.mov > 1 ? Math.round(spd(t.dist / t.mov)) : 0);
+      li.appendChild(st);
+      var act = el('div', 'li-actions');
+      if (t.pts && t.pts.length > 1) {
+        var g = el('button', '', 'Exportar GPX'); g.type = 'button';
+        g.addEventListener('click', function () { exportGpx(t); });
+        act.appendChild(g);
+      }
+      var del = el('button', '', 'Borrar'); del.type = 'button';
+      var armed = false, tm = null;
+      del.addEventListener('click', function () {
+        if (!armed) {
+          armed = true; del.textContent = '¿Seguro?'; del.classList.add('warn');
+          tm = setTimeout(function () { armed = false; del.textContent = 'Borrar'; del.classList.remove('warn'); }, 3000);
+          return;
+        }
+        clearTimeout(tm);
+        trips.splice(i, 1); saveTrips(); renderHist();
+      });
+      act.appendChild(del);
+      li.appendChild(act);
+      ul.appendChild(li);
+    });
+    $('histNote').textContent = 'Los viajes se guardan solo en este iPhone. Si borras los datos de Safari se pierden; exporta el GPX para respaldarlos. ' +
+      (swReady ? 'Modo sin conexión: listo.' : 'Modo sin conexión: se activa después de abrir la app una vez con internet.');
+  }
+
+  // ---------- calibración ----------
+  function renderCal() {
+    var ul = $('calList');
+    ul.textContent = '';
+    var sorted = cal.slice().sort(function (a, b) { return a.g - b.g; });
+    if (!sorted.length) ul.appendChild(el('li', 'empty', 'Todavía no hay puntos.'));
+    sorted.forEach(function (p) {
+      var li = document.createElement('li');
+      var row = el('div', 'li-row');
+      var pct = Math.round((p.n / p.g - 1) * 100);
+      row.appendChild(el('span', 'li-title', 'GPS ' + p.g + ' → aguja ' + p.n + ' km/h (' + (pct > 0 ? '+' : '') + pct + '%)'));
+      var x = el('button', '', 'Quitar'); x.type = 'button';
+      x.addEventListener('click', function () {
+        cal = cal.filter(function (q) { return q !== p; });
+        store.set('cal', JSON.stringify(cal)); renderCal(); render();
+      });
+      row.appendChild(x);
+      li.appendChild(row);
+      ul.appendChild(li);
+    });
+    $('calClear').hidden = !cal.length;
+  }
+  $('calCap').addEventListener('click', function () {
+    var k = speedMS * 3.6;
+    if (k < 10) { $('calMsg').textContent = 'Necesitas ir a más de 10 km/h para capturar.'; return; }
+    $('calG').value = Math.round(k);
+    $('calMsg').textContent = 'Capturado: GPS ' + Math.round(k) + ' km/h. Cuando puedas, escribe lo que marcaba tu aguja.';
+  });
+  $('calAdd').addEventListener('click', function () {
+    var g = parseFloat($('calG').value), n = parseFloat($('calN').value);
+    if (!(g >= 10 && g <= 250 && n >= 10 && n <= 250)) { $('calMsg').textContent = 'Escribe ambos valores entre 10 y 250 km/h.'; return; }
+    g = Math.round(g); n = Math.round(n);
+    cal = cal.filter(function (p) { return Math.abs(p.g - g) >= 3; });
+    cal.push({ n: n, g: g });
+    store.set('cal', JSON.stringify(cal));
+    $('calG').value = ''; $('calN').value = '';
+    $('calMsg').textContent = 'Punto guardado.';
+    renderCal(); render();
+  });
+  var calArmed = false, calTm = null;
+  $('calClear').addEventListener('click', function () {
+    var b = $('calClear');
+    if (!calArmed) {
+      calArmed = true; b.textContent = '¿Seguro? Toca otra vez'; b.classList.add('warn');
+      calTm = setTimeout(function () { calArmed = false; b.textContent = 'Borrar todos los puntos'; b.classList.remove('warn'); }, 3000);
+      return;
+    }
+    clearTimeout(calTm); calArmed = false; b.textContent = 'Borrar todos los puntos'; b.classList.remove('warn');
+    cal = []; store.set('cal', '[]'); renderCal(); render();
   });
 
+  // ---------- botones principales ----------
   $('bUnit').addEventListener('click', function () { mph = !mph; store.set('mph', mph ? '1' : '0'); render(); });
   $('bHud').addEventListener('click', function () { mirror = !mirror; store.set('hud', mirror ? '1' : '0'); render(); });
-  $('bReset').addEventListener('click', function () { maxMS = 0; distM = 0; movingS = 0; render(); });
+  $('bTheme').addEventListener('click', function () { theme = theme === 'day' ? 'night' : 'day'; store.set('theme', theme); applyTheme(); });
+  $('bHist').addEventListener('click', function () { renderHist(); openSheet('sHist'); });
+  $('bCal').addEventListener('click', function () { $('calMsg').textContent = ''; renderCal(); openSheet('sCal'); render(); });
+  var endArmed = false, endTm = null;
+  function endReset() { endArmed = false; $('bEnd').textContent = 'Terminar'; $('bEnd').classList.remove('warn'); }
+  $('bEnd').addEventListener('click', function () {
+    if (!endArmed) {
+      endArmed = true; $('bEnd').textContent = 'Toca otra vez'; $('bEnd').classList.add('warn');
+      endTm = setTimeout(endReset, 3000);
+      return;
+    }
+    clearTimeout(endTm); endReset();
+    var km = fmtDist(cur.dist) + (mph ? ' mi' : ' km');
+    var saved = archive(cur);
+    cur = newTrip(); lastPt = null; saveCur(); render();
+    toast(saved ? 'Viaje guardado: ' + km : 'Viaje reiniciado');
+  });
   $('msgBtn').addEventListener('click', startGPS);
   document.addEventListener('click', keepAwake, { once: true });
 
+  // ---------- reloj ----------
+  function tick() { $('clock').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }); }
+  tick(); setInterval(tick, 1000);
+
+  // ---------- modo sin conexión ----------
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js')
+      .then(function () { return navigator.serviceWorker.ready; })
+      .then(function () { swReady = true; })
+      .catch(function () {});
+  }
+
+  applyTheme();
   render();
   keepAwake();
 
   if (demo) {
-    // Modo demostración (abre la página con #demo al final) para probar sin salir a la calle
-    var t = 0;
+    // Modo demostración (abre la página con #demo al final): recorrido simulado, con datos aparte
+    var t = 0, lat = 20.6736, lon = -103.3440, hd = 40;
     setInterval(function () {
       t += 0.12;
-      speedMS = (62 + 38 * Math.sin(t)) / 3.6;
-      if (speedMS > maxMS) maxMS = speedMS;
-      distM += speedMS * 0.25; movingS += 0.25;
-      setStatus('ok', 'DEMO', '');
-      render();
+      var v = (62 + 38 * Math.sin(t)) / 3.6;
+      hd = (hd + 1.5) % 360;
+      var dm = v * 0.25, r = Math.PI / 180;
+      lat += dm * Math.cos(hd * r) / 111320;
+      lon += dm * Math.sin(hd * r) / (111320 * Math.cos(lat * r));
+      onPos({ timestamp: Date.now(), coords: { latitude: lat, longitude: lon, altitude: 1560 + 8 * Math.sin(t / 3), accuracy: 8, speed: v, heading: hd } });
     }, 250);
   } else {
     startGPS();
