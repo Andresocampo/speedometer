@@ -58,7 +58,6 @@
   .dot.ok { background: var(--ok); }
   .dot.bad { background: var(--hot); }
   .top .sp { flex: 1; }
-  #clock { color: var(--fg); font-variant-numeric: tabular-nums; font-weight: 600; }
 
   .main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   #speed {
@@ -71,7 +70,7 @@
   #needle { margin-top: 8px; font-size: 15px; color: var(--dim); font-variant-numeric: tabular-nums; }
   #needle b { color: var(--fg); font-family: var(--num); font-size: 20px; }
   .bar { width: 100%; height: 10px; border-radius: 5px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; margin-top: 16px; }
-  .bar i { display: block; height: 100%; width: 0; background: var(--speed); transition: width .3s, background .25s; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--speed); transition: background .25s; }
 
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .cell { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-width: 0; }
@@ -104,7 +103,13 @@
   .live b { font-family: var(--num); font-size: 34px; font-variant-numeric: tabular-nums; }
   .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .fields label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--dim); }
-  input[type=number] {
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .li-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .li-sub { color: var(--dim); font-size: 13px; }
+  .rename { display: flex; gap: 8px; flex: 1; flex-wrap: wrap; align-items: center; }
+  .rename input { flex: 1 1 180px; min-height: 48px; font-size: 18px; }
+  .rename button { min-height: 48px; padding: 8px 14px; }
+  input[type=number], input[type=text] {
     font: 600 22px var(--num); font-variant-numeric: tabular-nums; color: var(--fg); background: var(--panel);
     border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; min-height: 52px;
   }
@@ -155,7 +160,7 @@
     <div class="top">
       <span class="dot" id="dot"></span><span id="gps">Buscando GPS…</span>
       <span class="sp"></span>
-      <span id="acc"></span><span id="clock"></span>
+      <span id="acc"></span>
     </div>
 
     <div class="main">
@@ -180,7 +185,7 @@
     <button id="bHud" type="button" aria-pressed="false">HUD</button>
     <button id="bTheme" type="button">Modo día</button>
     <button id="bHist" type="button">Historial</button>
-    <button id="bCal" type="button">Calibrar</button>
+    <button id="bSet" type="button">Ajustes</button>
     <button id="bEnd" type="button">Terminar</button>
   </div>
 </div>
@@ -190,6 +195,22 @@
     <header><h2>Historial</h2><button type="button" data-close>Cerrar</button></header>
     <ul class="list" id="histList"></ul>
     <p class="help" id="histNote"></p>
+  </div>
+</section>
+
+<section class="sheet" id="sSet" hidden aria-label="Ajustes">
+  <div class="in">
+    <header><h2>Ajustes</h2><button type="button" data-close>Cerrar</button></header>
+    <h3>Respuesta de la velocidad</h3>
+    <div class="seg" role="group" aria-label="Respuesta de la velocidad">
+      <button type="button" data-resp="exacta" aria-pressed="false">Exacta</button>
+      <button type="button" data-resp="normal" aria-pressed="false">Normal</button>
+      <button type="button" data-resp="suave" aria-pressed="false">Suave</button>
+    </div>
+    <p class="help" id="respHelp"></p>
+    <p class="help">El GPS del iPhone entrega una lectura por segundo, y eso no se puede acelerar. Entre una lectura y la siguiente, la app estima la velocidad de ese instante con la aceleración que acaba de medir. Si el GPS se pierde por más de 5 segundos, la pantalla muestra "--" en lugar de una velocidad vieja.</p>
+    <h3>Tablero</h3>
+    <button id="bOpenCal" type="button">Calibrar tablero</button>
   </div>
 </section>
 
@@ -240,6 +261,14 @@
   var mph = store.get('mph', '0') === '1';
   var mirror = store.get('hud', '0') === '1';
   var theme = store.get('theme', 'night') === 'day' ? 'day' : 'night';
+  // Respuesta de la velocidad: tau = segundos que tarda el número en alcanzar la estimación
+  var RESP = {
+    exacta: { tau: 0.08, help: 'Casi sin retraso: el número sigue cada lectura del GPS. Se nota más el cambio de una lectura a otra.' },
+    normal: { tau: 0.2, help: 'Equilibrio entre rapidez y suavidad. Recomendada.' },
+    suave: { tau: 0.45, help: 'Se mueve más calmado, pero llega unos instantes después de lo real.' }
+  };
+  var resp = store.get('resp', 'normal');
+  if (!RESP[resp]) resp = 'normal';
   var cal = getJSON('cal', []);          // [{n: aguja km/h, g: GPS km/h}]
   var trips = getJSON('trips', []);
   var cur = getJSON('cur', null);
@@ -301,10 +330,41 @@
 
   function cell(id, v, u) { $('v' + id).textContent = v; if ($('u' + id)) $('u' + id).textContent = u || ''; }
 
-  function render() {
-    var kmh = speedMS * 3.6;
-    $('speed').textContent = Math.round(spd(speedMS));
+  // Velocidad mostrada: sigue a la real con suavizado para que el número no dé brincos
+  var dispMS = 0, targetMS = 0, accel = 0, lastFixAt = 0, fixAge = 0, stale = false, lastKey = -1;
+  function paintSpeed() {
+    var kmh = dispMS * 3.6;
+    $('speed').textContent = stale ? '--' : Math.round(spd(dispMS));
     $('unit').textContent = mph ? 'MPH' : 'KM/H';
+    var n = stale ? null : needleFor(kmh);
+    $('needle').hidden = n === null;
+    if (n !== null) $('needleV').textContent = Math.round(n);
+    var c = kmh >= HOT_KMH ? 'var(--hot)' : kmh >= WARN_KMH ? 'var(--warn)' : 'var(--ok)';
+    document.documentElement.style.setProperty('--speed', c);
+    $('fill').style.width = (stale ? 0 : Math.min(100, kmh / BAR_MAX_KMH * 100)) + '%';
+    if (!$('sCal').hidden) $('calLive').textContent = Math.round(speedMS * 3.6);
+  }
+  var lastFrame = 0;
+  function frame(now) {
+    var dt = lastFrame ? Math.min(0.25, (now - lastFrame) / 1000) : 0.016;
+    lastFrame = now;
+    // El GPS llega una vez por segundo y con algo de retraso. Se estima la velocidad de este instante:
+    // lectura + aceleración × tiempo transcurrido desde que se midió (si no llega otra lectura, se apaga a los 3 s)
+    var since = lastFixAt ? (now - lastFixAt) / 1000 : 9;
+    var horizon = fixAge + since;
+    var fade = horizon <= 1.5 ? 1 : Math.max(0, 1 - (horizon - 1.5) / 1.5);
+    var tgt = Math.max(0, targetMS + accel * Math.min(horizon, 1.4) * fade);
+    dispMS += (tgt - dispMS) * (1 - Math.exp(-dt / RESP[resp].tau));
+    if (Math.abs(tgt - dispMS) < 0.01 || (targetMS === 0 && dispMS < 0.15)) dispMS = tgt;
+    // Sin lecturas buenas por más de 5 s (túnel, señal perdida): se muestra "--" en vez de una velocidad vieja
+    stale = lastFixAt > 0 && since > 5;
+    var key = stale ? -2 : Math.round(dispMS * 36); // pasos de 0.1 km/h
+    if (key !== lastKey) { lastKey = key; paintSpeed(); }
+    requestAnimationFrame(frame);
+  }
+
+  function render() {
+    lastKey = -1; paintSpeed();
     var sp = mph ? 'mph' : 'km/h';
     cell('Max', Math.round(spd(cur.max)), sp);
     cell('Avg', cur.mov > 1 ? Math.round(spd(cur.dist / cur.mov)) : 0, sp);
@@ -312,16 +372,9 @@
     cell('Time', fmtTime(cur.tot), '');
     cell('Alt', alt === null ? '—' : Math.round(mph ? alt * 3.28084 : alt), alt === null ? '' : (mph ? 'ft' : 'm'));
     cell('Hdg', hdg === null ? '—' : DIRS[Math.round(hdg / 45) % 8], hdg === null ? '' : Math.round(hdg) + '°');
-    var n = needleFor(kmh);
-    $('needle').hidden = n === null;
-    if (n !== null) $('needleV').textContent = Math.round(n);
-    var c = kmh >= HOT_KMH ? 'var(--hot)' : kmh >= WARN_KMH ? 'var(--warn)' : 'var(--ok)';
-    document.documentElement.style.setProperty('--speed', c);
-    $('fill').style.width = Math.min(100, kmh / BAR_MAX_KMH * 100) + '%';
     $('bUnit').textContent = sp;
     $('bHud').setAttribute('aria-pressed', mirror ? 'true' : 'false');
     $('app').classList.toggle('mirror', mirror);
-    if (!$('sCal').hidden) $('calLive').textContent = Math.round(kmh);
   }
 
   function applyTheme() {
@@ -347,6 +400,8 @@
   function onPos(pos) {
     hideMsg();
     var c = pos.coords, ts = pos.timestamp;
+    // Lectura con mucho error de posición: no se usa para la velocidad
+    if (c.accuracy > 100) { setStatus('', 'GPS débil', '±' + Math.round(c.accuracy) + ' m'); return; }
     var dt = lastTs ? (ts - lastTs) / 1000 : 0;
     var okDt = dt > 0 && dt < 10;
     var good = c.accuracy <= 50;
@@ -357,7 +412,10 @@
       v = (okDt && c.accuracy < 30) ? moved / dt : 0;
     }
     if (v < 0.6) v = 0; // ruido del GPS estando parado (~2 km/h)
+    accel = okDt ? accel * 0.4 + Math.max(-4, Math.min(4, (v - speedMS) / dt)) * 0.6 : 0;
     speedMS = v;
+    targetMS = v; lastFixAt = performance.now();
+    fixAge = Math.max(0, Math.min(1.5, (Date.now() - ts) / 1000));
     if (v > cur.max) cur.max = v;
     if (okDt) {
       cur.tot += dt;
@@ -374,7 +432,7 @@
     cur.upd = Date.now();
     maybeSave();
     var strong = c.accuracy <= 25;
-    if (demo) setStatus('ok', 'DEMO', ''); else setStatus(strong ? 'ok' : '', strong ? 'GPS' : 'GPS débil', '±' + Math.round(c.accuracy) + ' m · ');
+    if (demo) setStatus('ok', 'DEMO', ''); else setStatus(strong ? 'ok' : '', strong ? 'GPS' : 'GPS débil', '±' + Math.round(c.accuracy) + ' m');
     render();
   }
 
@@ -429,7 +487,7 @@
 
   // ---------- pantallas secundarias ----------
   function openSheet(id) { closeSheets(); $(id).hidden = false; $(id).scrollTop = 0; }
-  function closeSheets() { ['sHist', 'sCal'].forEach(function (i) { $(i).hidden = true; }); }
+  function closeSheets() { ['sHist', 'sCal', 'sSet'].forEach(function (i) { $(i).hidden = true; }); }
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', closeSheets); });
 
   function el(tag, cls, text) {
@@ -440,9 +498,18 @@
   }
 
   // ---------- historial ----------
+  function xmlEsc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch]; });
+  }
+  // Fecha y hora en 12 horas (a. m. / p. m.)
+  function fmtWhen(ms) {
+    var d = new Date(ms);
+    return d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' +
+      d.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true });
+  }
   function gpx(t) {
-    var s = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Moto Speedo" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Viaje ' +
-      new Date(t.t0).toISOString().slice(0, 16).replace('T', ' ') + '</name><trkseg>\n';
+    var s = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Moto Speedo" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>' +
+      xmlEsc((t.name ? t.name + ' · ' : '') + 'Viaje ' + new Date(t.t0).toISOString().slice(0, 16).replace('T', ' ')) + '</name><trkseg>\n';
     t.pts.forEach(function (p) {
       s += '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (p[2] === null ? '' : '<ele>' + p[2] + '</ele>') +
         '<time>' + new Date(p[3] * 1000).toISOString() + '</time></trkpt>\n';
@@ -450,7 +517,8 @@
     return s + '</trkseg></trk></gpx>\n';
   }
   function exportGpx(t) {
-    var name = 'viaje-' + new Date(t.t0).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.gpx';
+    var slug = t.name ? '-' + t.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') : '';
+    var name = 'viaje-' + new Date(t.t0).toISOString().slice(0, 16).replace(/[:T]/g, '-') + slug + '.gpx';
     var blob = new Blob([gpx(t)], { type: 'application/gpx+xml' });
     try {
       var f = new File([blob], name, { type: 'application/gpx+xml' });
@@ -465,6 +533,27 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
+  // Nombre del viaje: opcional; la fecha y la hora siempre se conservan
+  function startRename(t, row, head) {
+    var form = el('form', 'rename');
+    var inp = document.createElement('input');
+    inp.type = 'text'; inp.id = 'rnInput'; inp.maxLength = 40; inp.value = t.name || '';
+    inp.placeholder = 'Ej. Ida al trabajo'; inp.autocomplete = 'off'; inp.enterKeyHint = 'done';
+    inp.setAttribute('aria-label', 'Nombre del viaje');
+    var ok = el('button', 'primary', 'Guardar'); ok.type = 'submit';
+    var no = el('button', '', 'Cancelar'); no.type = 'button';
+    form.appendChild(inp); form.appendChild(ok); form.appendChild(no);
+    head.hidden = true; row.appendChild(form);
+    inp.focus(); inp.select();
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (v) t.name = v; else delete t.name;
+      saveTrips(); renderHist();
+    });
+    no.addEventListener('click', renderHist);
+  }
+
   var swReady = false;
   function renderHist() {
     var ul = $('histList');
@@ -475,11 +564,12 @@
     }
     trips.forEach(function (t, i) {
       var li = document.createElement('li');
-      var d = new Date(t.t0);
-      var title = d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' +
-        d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+      var when = fmtWhen(t.t0);
       var row = el('div', 'li-row');
-      row.appendChild(el('span', 'li-title', title));
+      var head = el('div', 'li-head');
+      head.appendChild(el('span', 'li-title', t.name ? t.name : when));
+      if (t.name) head.appendChild(el('span', 'li-sub', when));
+      row.appendChild(head);
       li.appendChild(row);
       var st = el('div', 'li-stats');
       function stat(label, val) { var s = el('span'); var b = el('b', '', val); s.appendChild(b); s.appendChild(document.createTextNode(' ' + label)); st.appendChild(s); }
@@ -489,6 +579,9 @@
       stat((mph ? 'mph' : 'km/h') + ' prom', t.mov > 1 ? Math.round(spd(t.dist / t.mov)) : 0);
       li.appendChild(st);
       var act = el('div', 'li-actions');
+      var ed = el('button', '', t.name ? 'Cambiar nombre' : 'Nombrar'); ed.type = 'button';
+      ed.addEventListener('click', function () { startRename(t, row, head); });
+      act.appendChild(ed);
       if (t.pts && t.pts.length > 1) {
         var g = el('button', '', 'Exportar GPX'); g.type = 'button';
         g.addEventListener('click', function () { exportGpx(t); });
@@ -569,7 +662,17 @@
   $('bHud').addEventListener('click', function () { mirror = !mirror; store.set('hud', mirror ? '1' : '0'); render(); });
   $('bTheme').addEventListener('click', function () { theme = theme === 'day' ? 'night' : 'day'; store.set('theme', theme); applyTheme(); });
   $('bHist').addEventListener('click', function () { renderHist(); openSheet('sHist'); });
-  $('bCal').addEventListener('click', function () { $('calMsg').textContent = ''; renderCal(); openSheet('sCal'); render(); });
+  function renderSet() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-resp]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-resp') === resp ? 'true' : 'false');
+    });
+    $('respHelp').textContent = RESP[resp].help;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-resp]'), function (b) {
+    b.addEventListener('click', function () { resp = b.getAttribute('data-resp'); store.set('resp', resp); renderSet(); });
+  });
+  $('bSet').addEventListener('click', function () { renderSet(); openSheet('sSet'); });
+  $('bOpenCal').addEventListener('click', function () { $('calMsg').textContent = ''; renderCal(); openSheet('sCal'); render(); });
   var endArmed = false, endTm = null;
   function endReset() { endArmed = false; $('bEnd').textContent = 'Terminar'; $('bEnd').classList.remove('warn'); }
   $('bEnd').addEventListener('click', function () {
@@ -587,10 +690,6 @@
   $('msgBtn').addEventListener('click', startGPS);
   document.addEventListener('click', keepAwake, { once: true });
 
-  // ---------- reloj ----------
-  function tick() { $('clock').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }); }
-  tick(); setInterval(tick, 1000);
-
   // ---------- modo sin conexión ----------
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js')
@@ -602,19 +701,20 @@
   applyTheme();
   render();
   keepAwake();
+  requestAnimationFrame(frame);
 
   if (demo) {
     // Modo demostración (abre la página con #demo al final): recorrido simulado, con datos aparte
     var t = 0, lat = 20.6736, lon = -103.3440, hd = 40;
     setInterval(function () {
-      t += 0.12;
+      t += 0.4;
       var v = (62 + 38 * Math.sin(t)) / 3.6;
-      hd = (hd + 1.5) % 360;
-      var dm = v * 0.25, r = Math.PI / 180;
+      hd = (hd + 4) % 360;
+      var dm = v * 1.0, r = Math.PI / 180;
       lat += dm * Math.cos(hd * r) / 111320;
       lon += dm * Math.sin(hd * r) / (111320 * Math.cos(lat * r));
       onPos({ timestamp: Date.now(), coords: { latitude: lat, longitude: lon, altitude: 1560 + 8 * Math.sin(t / 3), accuracy: 8, speed: v, heading: hd } });
-    }, 250);
+    }, 1000);
   } else {
     startGPS();
   }
